@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NNC Magazine - Meteor Shower Background</title>
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    background: black;
+    color: #ddd;
+  }
+  #liveWallpaper {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -1;
+    background: black;
+  }
+  header {
+    background-color: rgba(0, 0, 20, 0.85);
+    color: #eee;
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    z-index: 10;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.7);
+  }
+  .site-name {
+    font-size: 1.8em;
+    font-weight: bold;
+  }
+  .search-box {
+    padding: 5px 10px;
+    border-radius: 5px;
+    border: none;
+    background: #222;
+    color: #eee;
+    width: 300px;
+  }
+  .container {
+    display: flex;
+    min-height: 100vh;
+    position: relative;
+    z-index: 10;
+  }
+  nav {
+    width: 200px;
+    background: rgba(10, 10, 30, 0.85);
+    padding: 15px;
+    color: #ccc;
+    box-shadow: 2px 0 8px rgba(0,0,0,0.8);
+    user-select: none;
+  }
+  nav h3 {
+    margin-top: 0;
+    color: #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  nav h3 button {
+    background: transparent;
+    border: none;
+    color: #66ccff;
+    font-size: 1.2em;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.3s ease;
+  }
+  nav h3 button.collapsed {
+    transform: rotate(-90deg);
+  }
+  nav ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 10px;
+    max-height: 500px; /* max height when expanded */
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+  }
+  nav ul.collapsed {
+    max-height: 0;
+    padding: 0;
+    margin: 0;
+  }
+  nav ul li {
+    margin: 10px 0;
+    cursor: pointer;
+    color: #66ccff;
+    font-weight: bold;
+    user-select: none;
+    transition: color 0.3s;
+  }
+  nav ul li:hover {
+    text-decoration: underline;
+    color: #99ddff;
+  }
+  main {
+    flex: 1;
+    padding: 20px;
+    background: rgba(20, 20, 40, 0.85);
+    border-radius: 10px;
+    margin: 15px;
+    color: #eee;
+    box-shadow: 0 0 15px rgba(50, 100, 200, 0.6);
+    overflow-y: auto;
+  }
+  .section-content {
+    border: 2px solid #445577;
+    padding: 15px;
+    border-radius: 10px;
+    background: rgba(30, 30, 50, 0.9);
+    color: #ddd;
+  }
+  .upload-form {
+    margin-top: 20px;
+    padding: 15px;
+    border: 2px dashed #5599ee;
+    border-radius: 10px;
+    background: rgba(10, 10, 30, 0.85);
+  }
+  .upload-form input[type="text"],
+  .upload-form input[type="file"] {
+    display: block;
+    width: 100%;
+    margin: 10px 0;
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid #666;
+    background: #222;
+    color: #eee;
+  }
+  .upload-form button {
+    background: #2255cc;
+    color: white;
+    border: none;
+    padding: 10px;
+    cursor: pointer;
+    border-radius: 5px;
+    transition: background 0.3s ease;
+    width: 100%;
+    font-weight: bold;
+  }
+  .upload-form button:hover {
+    background: #4477ee;
+  }
+  .creations-list {
+    margin-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+  .creation-item {
+    width: 150px;
+    text-align: center;
+    font-size: 0.9em;
+    color: #aadfff;
+    border: 1px solid #5599ee;
+    border-radius: 8px;
+    background: rgba(10,10,30,0.6);
+    padding: 8px;
+    position: relative;
+  }
+  .creation-item img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin-bottom: 5px;
+    box-shadow: 0 0 8px rgba(100,150,255,0.7);
+  }
+  .like-button {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    cursor: pointer;
+    color: #66ccff;
+    user-select: none;
+    font-size: 1.2em;
+    transition: color 0.3s;
+  }
+  .like-button.liked {
+    color: #ff6666;
+  }
+  .comments-section {
+    margin-top: 10px;
+    text-align: left;
+    font-size: 0.85em;
+  }
+  .comments-list {
+    max-height: 100px;
+    overflow-y: auto;
+    margin-bottom: 5px;
+    border-top: 1px solid #3366aa;
+    border-bottom: 1px solid #3366aa;
+    padding: 5px;
+  }
+  .comments-list p {
+    margin: 3px 0;
+    color: #99ccff;
+  }
+  .comment-input {
+    display: flex;
+  }
+  .comment-input input {
+    flex: 1;
+    padding: 5px;
+    border-radius: 5px 0 0 5px;
+    border: 1px solid #3366aa;
+    background: #222;
+    color: #eee;
+  }
+  .comment-input button {
+    padding: 5px 10px;
+    border-radius: 0 5px 5px 0;
+    border: none;
+    background: #4477ee;
+    color: white;
+    cursor: pointer;
+    transition: background 0.3s ease;
+  }
+  .comment-input button:hover {
+    background: #2255cc;
+  }
+  #homeBtn {
+    background: #4477ee;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-bottom: 15px;
+    font-weight: bold;
+    transition: background 0.3s ease;
+  }
+  #homeBtn:hover {
+    background: #2255cc;
+  }
+</style>
+</head>
+<body>
+<canvas id="liveWallpaper"></canvas>
+
+<header>
+  <div class="site-name">NNC Magazine</div>
+  <input type="text" id="searchInput" class="search-box" placeholder="Search creations by title or section...">
+</header>
+<div class="container">
+  <nav>
+    <h3>
+      Sections
+      <button id="toggleSections" aria-label="Toggle Sections Menu">▸</button>
+    </h3>
+    <ul id="sectionsList" class="collapsed">
+      <li data-section="Sports">Sports</li>
+      <li data-section="Science">Science</li>
+      <li data-section="English">English</li>
+      <li data-section="Sinhala">Sinhala</li>
+    </ul>
+  </nav>
+  <main>
+    <div id="sectionContainer" class="section-content">
+      <p>Select a section from the menu to see content and upload your creations.</p>
+    </div>
+  </main>
+</div>
+
+<script>
+  // Meteor background code (same as before, omitted for brevity)
+  const canvas = document.getElementById('liveWallpaper');
+  const ctx = canvas.getContext('2d');
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  class Meteor {
+    constructor() {
+      this.reset();
+    }
+    reset() {
+      this.x = Math.random() * canvas.width;
+      this.y = Math.random() * -canvas.height;
+      this.length = 80 + Math.random() * 100;
+      this.speed = 4 + Math.random() * 3;
+      this.angle = Math.PI / 4;
+      this.opacity = 0;
+      this.opacitySpeed = 0.02 + Math.random() * 0.02;
+      this.hue = Math.random() * 360;
+      this.fadingOut = false;
+    }
+    update() {
+      this.x += this.speed * Math.cos(this.angle);
+      this.y += this.speed * Math.sin(this.angle);
+
+      if (!this.fadingOut) {
+        this.opacity += this.opacitySpeed;
+        if (this.opacity >= 1) this.fadingOut = true;
+      } else {
+        this.opacity -= this.opacitySpeed;
+        if (this.opacity <= 0) this.reset();
+      }
+
+      if (this.x > canvas.width + this.length || this.y > canvas.height + this.length) {
+        this.reset();
+      }
+    }
+    draw(ctx) {
+      const grad = ctx.createLinearGradient(this.x, this.y, this.x - this.length * Math.cos(this.angle), this.y - this.length * Math.sin(this.angle));
+      grad.addColorStop(0, hsla(${this.hue}, 100%, 80%, ${this.opacity}));
+      grad.addColorStop(1, hsla(${this.hue}, 100%, 80%, 0));
+
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(this.x, this.y);
+      ctx.lineTo(this.x - this.length * Math.cos(this.angle), this.y - this.length * Math.sin(this.angle));
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, 3, 0, 2 * Math.PI);
+      ctx.fillStyle = hsla(${this.hue}, 100%, 85%, ${this.opacity});
+      ctx.shadowColor = hsla(${this.hue}, 100%, 85%, ${this.opacity});
+      ctx.shadowBlur = 10;
+      ctx.fill();
+    }
+  }
+
+  const meteors = [];
+  const METEOR_COUNT = 30;
+  for (let i = 0; i < METEOR_COUNT; i++) {
+    meteors.push(new Meteor());
+  }
+
+  let hueShift = 0;
+  function drawGradient() {
+    hueShift += 0.5;
+    if (hueShift >= 360) hueShift = 0;
+
+    const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+    gradient.addColorStop(0, hsl(${(hueShift) % 360}, 80%, 15%));
+    gradient.addColorStop(0.25, hsl(${(hueShift + 60) % 360}, 80%, 20%));
+    gradient.addColorStop(0.5, hsl(${(hueShift + 120) % 360}, 80%, 15%));
+    gradient.addColorStop(0.75, hsl(${(hueShift + 180) % 360}, 80%, 20%));
+    gradient.addColorStop(1, hsl(${(hueShift + 240) % 360}, 80%, 15%));
+
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    meteors.forEach(m => {
+      m.update();
+      m.draw(ctx);
+    });
+
+    requestAnimationFrame(drawGradient);
+  }
+  drawGradient();
+
+  // Magazine code for sections & uploads with likes & comments
+  const sectionContainer = document.getElementById('sectionContainer');
+  const sections = {};
+
+  // Store likes and comments by unique creation ID
+  // We'll assign unique IDs using Date.now() + random string
+  function generateId() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2);
+  }
+
+  function renderHome(filteredList) {
+    sectionContainer.innerHTML = '';
+
+    const header = document.createElement('h2');
+    header.textContent = 'All Uploaded Creations';
+    sectionContainer.appendChild(header);
+
+    const desc = document.createElement('p');
+    desc.textContent = 'Here are all uploaded creations from every section.';
+    sectionContainer.appendChild(desc);
+
+    // Use filteredList if passed; else combine all
+    let allUploads = filteredList || [];
+    if (!filteredList) {
+      Object.keys(sections).forEach(sectionName => {
+        allUploads.push(...sections[sectionName].map(item => ({...item, section: sectionName})));
+      });
+    }
+
+    if (allUploads.length === 0) {
+      const noUploads = document.createElement('p');
+      noUploads.textContent = 'No creations uploaded yet.';
+      sectionContainer.appendChild(noUploads);
+      return;
+    }
+
+    const creationsList = document.createElement('div');
+    creationsList.className = 'creations-list';
+
+    allUploads.forEach(item => {
+      const itemDiv = createCreationItem(item);
+      creationsList.appendChild(itemDiv);
+    });
+
+    sectionContainer.appendChild(creationsList);
+  }
+
+  function createUploadForm(sectionName) {
+    const form = document.createElement('form');
+    form.className = 'upload-form';
+    form.innerHTML = 
+      <h3>Upload Your Creation to ${sectionName}</h3>
+      <input type="text" placeholder="Enter title" name="title" required />
+      <input type="file" name="file" accept="image/*,.pdf,.doc,.docx,.txt" required />
+      <button type="submit">Upload</button>
+      <p class="upload-status" style="color:#f88;"></p>
+    ;
+    return form;
+  }
+
+  function renderSection(sectionName) {
+    sectionContainer.innerHTML = '';
+
+    const homeBtn = document.createElement('button');
+    homeBtn.id = 'homeBtn';
+    homeBtn.textContent = '← Back to All Uploads';
+    homeBtn.addEventListener('click', () => {
+      renderHome();
+      clearNavHighlight();
+      document.getElementById('searchInput').value = '';
+    });
+    sectionContainer.appendChild(homeBtn);
+
+    const header = document.createElement('h2');
+    header.textContent = ${sectionName} Section;
+    sectionContainer.appendChild(header);
+
+    const desc = document.createElement('p');
+    desc.textContent = This is the ${sectionName} section of the magazine. Upload your creations below!;
+    sectionContainer.appendChild(desc);
+
+    const form = createUploadForm(sectionName);
+    sectionContainer.appendChild(form);
+
+    if (!sections[sectionName]) {
+      sections[sectionName] = [];
+    }
+
+    const creationsList = document.createElement('div');
+    creationsList.className = 'creations-list';
+    sectionContainer.appendChild(creationsList);
+
+    sections[sectionName].forEach(item => {
+      creationsList.appendChild(createCreationItem(item));
+    });
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const titleInput = form.querySelector('input[name="title"]');
+      const fileInput = form.querySelector('input[name="file"]');
+      const status = form.querySelector('.upload-status');
+      status.textContent = '';
+
+      if (!fileInput.files.length) {
+        status.textContent = 'Please select a file.';
+        return;
+      }
+      const file = fileInput.files[0];
+      const title = titleInput.value.trim() || file.name;
+      const id = generateId();
+
+      if (file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const creation = {
+            id,
+            title,
+            fileType: 'image',
+            src: reader.result,
+            fileName: file.name,
+            likes: 0,
+            liked: false,
+            comments: []
+          };
+          sections[sectionName].push(creation);
+          creationsList.appendChild(createCreationItem(creation));
+        };
+        reader.readAsDataURL(file);
+      } else {
+        const url = URL.createObjectURL(file);
+        const creation = {
+          id,
+          title,
+          fileType: 'file',
+          src: url,
+          fileName: file.name,
+          likes: 0,
+          liked: false,
+          comments: []
+        };
+        sections[sectionName].push(creation);
+        creationsList.appendChild(createCreationItem(creation));
+      }
+
+      titleInput.value = '';
+      fileInput.value = '';
+    });
+  }
+
+  function createCreationItem(item) {
+    const div = document.createElement('div');
+    div.className = 'creation-item';
+    div.dataset.id = item.id;
+
+    let contentHtml = '';
+    if (item.fileType === 'image') {
+      contentHtml = <img src="${item.src}" alt="${item.title}" />;
+    } else {
+      contentHtml = <a href="${item.src}" download="${item.fileName}">${item.title}</a>;
+    }
+
+    div.innerHTML = 
+      ${contentHtml}
+      <div><strong>${item.title}</strong></div>
+      <div style="font-size:0.8em;color:#555;">[${item.section || 'Unknown'}]</div>
+      <div class="like-button ${item.liked ? 'liked' : ''}" title="Like">&#10084; <span class="like-count">${item.likes}</span></div>
+      <div class="comments-section">
+        <div class="comments-list"></div>
+        <div class="comment-input">
+          <input type="text" placeholder="Add a comment..." />
+          <button>Add</button>
+        </div>
+      </div>
+    ;
+
+    // Like button event
+    const likeBtn = div.querySelector('.like-button');
+    likeBtn.addEventListener('click', () => {
+      item.liked = !item.liked;
+      item.likes += item.liked ? 1 : -1;
+      likeBtn.classList.toggle('liked', item.liked);
+      likeBtn.querySelector('.like-count').textContent = item.likes;
+    });
+
+    // Comments handling
+    const commentsListDiv = div.querySelector('.comments-list');
+    const commentInput = div.querySelector('.comment-input input');
+    const commentAddBtn = div.querySelector('.comment-input button');
+
+    function renderComments() {
+      commentsListDiv.innerHTML = '';
+      if (item.comments.length === 0) {
+        commentsListDiv.innerHTML = '<p>No comments yet.</p>';
+      } else {
+        item.comments.forEach(c => {
+          const p = document.createElement('p');
+          p.textContent = c;
+          commentsListDiv.appendChild(p);
+        });
+      }
+    }
+    renderComments();
+
+    commentAddBtn.addEventListener('click', () => {
+      const val = commentInput.value.trim();
+      if (val) {
+        item.comments.push(val);
+        renderComments();
+        commentInput.value = '';
+      }
+    });
+
+    // Optional: submit comment on Enter key
+    commentInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        commentAddBtn.click();
+      }
+    });
+
+    return div;
+  }
+
+  function clearNavHighlight() {
+    document.querySelectorAll('nav ul li').forEach(li => li.style.color = '#66ccff');
+  }
+
+  function highlightNav(sectionName) {
+    clearNavHighlight();
+    const li = document.querySelector(nav ul li[data-section="${sectionName}"]);
+    if (li) li.style.color = '#99ddff';
+  }
+
+  document.querySelectorAll('nav ul li').forEach(li => {
+    li.addEventListener('click', () => {
+      const sectionName = li.dataset.section;
+      highlightNav(sectionName);
+      renderSection(sectionName);
+      document.getElementById('searchInput').value = '';
+    });
+  });
+
+  // Search functionality: filter creations by title or section
+  const searchInput = document.getElementById('searchInput');
+  searchInput.addEventListener('input', () => {
+    const query = searchInput.value.trim().toLowerCase();
+    if (!query) {
+      renderHome();
+      clearNavHighlight();
+      return;
+    }
+
+    // Gather all creations matching query in title or section
+    const allCreations = [];
+    Object.keys(sections).forEach(sectionName => {
+      sections[sectionName].forEach(item => {
+        if (
+          item.title.toLowerCase().includes(query) ||
+          sectionName.toLowerCase().includes(query)
+        ) {
+          allCreations.push({...item, section: sectionName});
+        }
+      });
+    });
+
+    renderHome(allCreations);
+    clearNavHighlight();
+  });
+
+  // Initial state: show all
+  renderHome();
+
+  // Foldable sections menu
+  const toggleBtn = document.getElementById('toggleSections');
+  const sectionsList = document.getElementById('sectionsList');
+  let collapsed = true;  // Start collapsed by default
+
+  // Initialize collapsed UI state
+  sectionsList.classList.add('collapsed');
+  toggleBtn.classList.add('collapsed');
+  toggleBtn.textContent = '▸';
+
+  toggleBtn.addEventListener('click', () => {
+    collapsed = !collapsed;
+    if (collapsed) {
+      sectionsList.classList.add('collapsed');
+      toggleBtn.classList.add('collapsed');
+      toggleBtn.textContent = '▸';
+    } else {
+      sectionsList.classList.remove('collapsed');
+      toggleBtn.classList.remove('collapsed');
+      toggleBtn.textContent = '▾';
+    }
+  });
+</script>
+</body>
+</html> 
